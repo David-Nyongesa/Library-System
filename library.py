@@ -1,4 +1,4 @@
-#Core library operations.
+"""Core library operations."""
 
 from datetime import date
 
@@ -7,9 +7,8 @@ from book import Book
 from loan import Loan
 from member import Member
 
-
 class Library:
-    #Manage books, members and loans.
+    """Manage books, members and loans."""
 
     def __init__(self, data_folder):
         self.data_folder = data_folder
@@ -18,7 +17,7 @@ class Library:
         self.loans = []
 
     def add_book(self, isbn, title, author, copies):
-        #Adding a new book to the catalogue.
+        """Add a new book to the catalogue."""
         if not all([isbn, title, author]):
             raise ValueError("Book details cannot be empty.")
         if isbn in self.books:
@@ -26,7 +25,7 @@ class Library:
         self.books[isbn] = Book(isbn, title, author, copies)
 
     def add_member(self, member_id, name, email):
-        #Registering a new member.
+        """Register a new member."""
         if not all([member_id, name, email]):
             raise ValueError("Member details cannot be empty.")
         if member_id in self.members:
@@ -34,7 +33,7 @@ class Library:
         self.members[member_id] = Member(member_id, name, email)
 
     def borrow_book(self, isbn, member_id):
-        #Lend a book to a member and return the new loan.
+        """Lend a book to a member and return the new loan."""
         book, member = self._find(isbn, member_id)
         if not book.is_available():
             raise ValueError(f"No copies of '{book.title}' are available.")
@@ -45,7 +44,7 @@ class Library:
         return loan
 
     def return_book(self, isbn, member_id):
-        #Accept a returned book.
+        """Accept a returned book."""
         book, member = self._find(isbn, member_id)
         for loan in self.loans:
             if (loan.is_active() and loan.isbn == isbn
@@ -57,14 +56,15 @@ class Library:
         raise ValueError("This member has not borrowed that book.")
 
     def search_books(self, keyword):
-        #Return books matching a title or author.
+        """Return books matching a title or author keyword."""
         return [book for book in self.books.values() if book.matches(keyword)]
 
     def overdue_loans(self):
-        #Return all loans that are past their due date.
+        """Return all loans that are past their due date."""
         return [loan for loan in self.loans if loan.is_overdue()]
 
     def load(self):
+        """Read all records from the CSV files."""
         for row in storage.read_csv(self.data_folder / "books.csv"):
             self.add_book(row["isbn"], row["title"], row["author"],
                           int(row["copies"]))
@@ -74,6 +74,7 @@ class Library:
             self._load_loan(row)
 
     def save(self):
+        """Write all records to the CSV files."""
         storage.write_csv(
             self.data_folder / "books.csv",
             ["isbn", "title", "author", "copies"],
@@ -88,7 +89,7 @@ class Library:
             [loan.to_dict() for loan in self.loans])
 
     def _find(self, isbn, member_id):
-        #Look up a book and a member, or raise an error.
+        """Look up a book and a member, or raise an error."""
         if isbn not in self.books:
             raise ValueError("Book not found.")
         if member_id not in self.members:
@@ -96,7 +97,7 @@ class Library:
         return self.books[isbn], self.members[member_id]
 
     def _load_loan(self, row):
-        #Rebuild one loan and update availability if it is active.
+        """Rebuild one loan and update availability if it is active."""
         returned = row["returned_on"]
         loan = Loan(row["isbn"], row["member_id"],
                     date.fromisoformat(row["borrowed_on"]),

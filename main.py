@@ -1,3 +1,5 @@
+"""Menu-driven interface for the library system."""
+
 from pathlib import Path
 
 from library import Library
@@ -17,12 +19,12 @@ MENU = """
 0. Exit
 """
 
-
 def ask(prompt):
+    """Ask the user for input and trim extra spaces."""
     return input(f"{prompt}: ").strip()
 
-
 def show(items):
+    """Print each item, or a message if there are none."""
     if not items:
         print("Nothing to show.")
     for item in items:
@@ -30,12 +32,14 @@ def show(items):
 
 
 def show_overdue(library):
+    """Print the overdue loans with member and book names."""
     show([f"{library.members[loan.member_id].name} - "
           f"{library.books[loan.isbn].title} (due {loan.due_date()})"
           for loan in library.overdue_loans()])
 
 
 def handle_choice(library, choice):
+    """Run the action for a menu choice."""
     if choice == "1":
         show(list(library.books.values()))
     elif choice == "2":
@@ -64,8 +68,8 @@ def handle_choice(library, choice):
     else:
         print("Invalid choice, please try again.")
 
-
 def main():
+    """Load the data and run the menu until the user exits."""
     library = Library(DATA_FOLDER)
     try:
         library.load()

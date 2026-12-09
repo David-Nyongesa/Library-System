@@ -5,7 +5,7 @@ A menu-driven Python program that helps a small library manage its books,
 members and borrowing records.
 
 ## Installation and execution
-Requires Python 3.8 or newer. No extra packages are needed.
+Requires Python 3.
 
 ```bash
 git clone git@github.com:David-Nyongesa/Library-System.git
@@ -13,6 +13,14 @@ cd Library-System
 python main.py
 ```
 
+
+## Example usage
+```
+Choose an option: 6
+ISBN: 9781593279288
+Member ID: M001
+Book borrowed. Due on <date 14 days from today>.
+```
 
 ## Key features
 - List, search and add books
